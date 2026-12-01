@@ -1,0 +1,20 @@
+name: bamfa-aluminium
+channels:
+  - conda-forge
+dependencies:
+  - python=3.9
+  - pip
+  - setuptools<81
+  - numpy=1.21.6
+  - scipy=1.7.3
+  - pandas=1.5.3
+  - matplotlib=3.5
+  - arviz=0.12.1
+  - xarray=2022.6
+  - netcdf4
+  - openpyxl
+  - ipykernel
+  - jupyterlab
+  - pytest
+  - pip:
+      - pymc3==3.11.5
