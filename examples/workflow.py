@@ -14,12 +14,14 @@ def load_module(path, name):
     return module
 
 
-def load_case(case):
+def load_case(case, *, original_priors=False):
     directory = ROOT / case
     if case == 'aluminium':
         def read(name):
             return pd.read_csv(directory/'data'/f'aluminium{name}.txt', comment='#')
-        stocks, flows, sp, fp, ratios = [read(k) for k in ('stock','flow','stocksprior','flowsprior','ratio')]
+        stocks, flows, ratios = [read(k) for k in ('stock', 'flow', 'ratio')]
+        suffix = '' if original_priors else '_individual'
+        sp, fp = [read(k + suffix) for k in ('stocksprior', 'flowsprior')]
     elif case == 'global-wood':
         def read(name):
             return pd.read_excel(directory/'data/input-global-uncertainty-demo.xlsx', sheet_name=name)

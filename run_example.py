@@ -6,11 +6,11 @@ import sys
 import numpy as np
 import pandas as pd
 
-from examples.workflow import load_case, construct, controlled_inputs, load_module
+from examples.workflow import load_case, construct, load_module
 
 
 def prepare(case_name, mode, jw_input_dir=None):
-    case = load_case(case_name)
+    case = load_case(case_name, original_priors=mode in ('baseline', 'compatibility'))
     s, f = (case[k].drop(columns=['prior_sd','priorvar'], errors='ignore') for k in ('sp','fp'))
     if mode == 'baseline':
         mu, v, true = case['baseline'](s.copy(), f.copy(), case['available'].copy(), case['m'], case['N'])
@@ -18,7 +18,7 @@ def prepare(case_name, mode, jw_input_dir=None):
     elif mode == 'compatibility':
         mu,v,true,report = construct(case,s,f)
     elif mode == 'individual':
-        mu,v,true,report = construct(case,*controlled_inputs(case))
+        mu,v,true,report = construct(case)
     elif mode == 'jw' and case_name == 'aluminium' and jw_input_dir is not None:
         p = Path(jw_input_dir)
         s = pd.read_csv(p/'aluminiumstocksprior_test.txt', comment='#')
@@ -39,7 +39,7 @@ def smoke_test(case, vectors):
 
     def short_sample(draws, **kwargs):
         kwargs.update(draws=10, tune=10, chains=1, cores=1,
-                      compute_convergence_checks=False)
+                      compute_convergence_checks=False, progressbar=False)
         return original_sample(**kwargs)
 
     module.sample = short_sample

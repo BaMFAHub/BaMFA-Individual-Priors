@@ -53,3 +53,47 @@ def test_missing_flow_quantity(case):
     np.testing.assert_array_equal(base[0],changed[0]); np.testing.assert_array_equal(base[2],changed[2]); assert set(np.flatnonzero(base[1]!=changed[1]))=={case['m']+int(f.loc[index,'Flownumberfrom'])*case['m']+int(f.loc[index,'Flownumberto'])}
     f.loc[index,'priorvar']=np.nan
     for x,y in zip(base[:3],construct(case,s,f)[:3]): np.testing.assert_array_equal(x,y)
+
+
+def test_individual_mode_uses_input_files(case, monkeypatch, tmp_path):
+    import shutil
+    import examples.workflow as workflow
+    from run_example import prepare
+
+    directory = tmp_path / case['case']
+    shutil.copytree(case['directory'], directory)
+    if case['case'] == 'aluminium':
+        path = directory / 'data/aluminiumstocksprior_individual.txt'
+        stocks = pd.read_csv(path)
+        stocks.loc[stocks['Processnumber'] == 19, 'priorvar'] = 900.0
+        stocks.to_csv(path, index=False)
+        index, field = 19, 'priorvar'
+    else:
+        path = directory / 'data/input-global-uncertainty-demo.xlsx'
+        from openpyxl import load_workbook
+        workbook = load_workbook(path)
+        sheet = workbook['changesinstocks-prior-input']
+        columns = {cell.value: cell.column for cell in sheet[1]}
+        for row in range(2, sheet.max_row + 1):
+            if str(sheet.cell(row, columns['Processnumber']).value) == '1':
+                sheet.cell(row, columns['prior_sd'], 30.0)
+        workbook.save(path)
+        index, field = 1, 'prior_sd'
+    monkeypatch.setattr(workflow, 'ROOT', tmp_path)
+    _, (_, variance, _), report = prepare(case['case'], 'individual')
+    assert len(report) == 2
+    assert variance[index] == 900.0
+    assert report.set_index('model_index').loc[index, 'input_field'] == field
+    _, baseline, baseline_report = prepare(case['case'], 'baseline')
+    _, compatible, compatible_report = prepare(case['case'], 'compatibility')
+    assert baseline_report.empty and compatible_report.empty
+    for x, y in zip(baseline, compatible):
+        np.testing.assert_array_equal(x, y)
+
+def test_aluminium_original_prior_files():
+    c = load_case('aluminium')
+    original = load_case('aluminium', original_priors=True)
+    for key in ('sp', 'fp'):
+        pd.testing.assert_frame_equal(c[key].drop(columns='priorvar'), original[key])
+    assert construct(original)[3].empty
+    assert set(construct(c)[3].model_index) == {19, 465}

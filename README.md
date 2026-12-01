@@ -1,6 +1,6 @@
 # BaMFA: Individual Prior Variances
 
-An extension of Bayesian material flow analysis (BaMFA) for specifying individual prior variances for material flows and changes in stocks. The extension preserves the original model's prior construction rules and applies explicitly supplied uncertainty values to selected latent variables.
+An extension of Bayesian material flow analysis (BaMFA) for specifying individual prior variances or standard deviations for material flows and changes in stocks.
 
 [BaMFAHub](https://bamfahub.github.io/) · [Releases](https://github.com/BaMFAHub/BaMFA-Individual-Priors/releases)
 
@@ -25,9 +25,7 @@ For non-negative flows, the model uses a truncated normal distribution. `priorva
 | Missing | Supplied | Prior mean from the baseline with that input row omitted; specified variance |
 | Missing | Missing | Baseline with that input row omitted |
 
-Missing means a blank or `nan`. If an entire quantity column is absent, it is treated as missing. The baseline still requires sufficient valid inputs to construct finite prior parameters. In particular, the original Global Wood default depends on the mean of valid child flow prior quantities. If it cannot construct valid parameters, the extension raises an error rather than substituting a new default.
-
-If both uncertainty fields are supplied, `priorvar` must equal `prior_sd**2` within relative numerical tolerance of 1e-9. Supplied uncertainty must imply a finite, strictly positive variance. Duplicate child prior rows, invalid indices, mismatched process labels (when a process registry is supplied), and uncertainty for parent or inactive variables are rejected. Aggregate uncertainty is not propagated to child variables.
+Leave missing inputs blank or use `nan`. If both uncertainty fields are supplied, `priorvar` must equal `prior_sd**2` within a relative tolerance of 1e-9. Uncertainty inputs must be finite, positive, and refer to active child variables. Duplicate child rows and invalid indices are rejected. The original model must have sufficient quantities to construct valid default priors.
 
 ## Using the extension
 
@@ -56,18 +54,32 @@ priormean, covariancevec, truevalues, priorreport = definepriors_individual(
 )
 ```
 
-Use the final active indices after structural zeros have been removed. The optional `process_names` argument checks process labels against the numeric indices. The returned arrays have the same layout as the original BaMFA prior vectors. The report lists the variable, index, input quantity, underlying normal location, supplied uncertainty, original variance, and applied variance. 
+Use the final active indices after structural zeros have been removed. The optional `process_names` argument checks process labels against the numeric indices. The returned vectors follow the original model layout; `priorreport` lists the supplied and applied uncertainty values.
 
 ## Examples
 
-- [Aluminium](examples/aluminium/individual_priors.ipynb): original TXT input files.
-- [Global Wood](examples/global-wood/individual_priors.ipynb): optional uncertainty demonstration workbook.
+### Aluminium
 
-From the repository root, run the prior checks with:
+[Notebook](examples/aluminium/individual_priors.ipynb) · [Input files](examples/aluminium/data/)
+
+The original `aluminiumstocksprior.txt` and `aluminiumflowsprior.txt` are unchanged. The default example reads `aluminiumstocksprior_individual.txt` and `aluminiumflowsprior_individual.txt` instead. These copies contain one additional column, `priorvar`, with the following example inputs:
+
+| File | Variable | `priorvar` |
+| --- | --- | ---: |
+| `aluminiumstocksprior_individual.txt` | Use_BC | 4 |
+| `aluminiumflowsprior_individual.txt` | SheetAndPlate to InternalRemelting | 4 |
+
+All other entries in the new column are blank. All original quantities, indices, and observations are unchanged. Edit the `_individual.txt` files to specify uncertainty; the original TXT files are used with `--mode baseline` or `--mode compatibility`. Files without optional uncertainty columns use the original prior rules.
+
+### Global Wood
+
+[Notebook](examples/global-wood/individual_priors.ipynb) · [Input workbook](examples/global-wood/data/input-global-uncertainty-demo.xlsx)
+
+The User Guide demonstration workbook supplies `prior_sd` in the stock change and flow prior worksheets. Edit these worksheets to specify uncertainty. The baseline and compatibility modes omit the optional uncertainty columns.
+
+From the repository root, construct the example priors without sampling:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pytest -q
 python run_example.py aluminium
 python run_example.py global-wood
 ```
@@ -82,7 +94,7 @@ conda env create -f examples/global-wood/environment.yml
 conda run -n bamfa python run_example.py global-wood --smoke
 ```
 
-The optional sampling test uses one chain, 10 tuning iterations, and 10 posterior draws. The original model files retain their sampling settings.
+The sampling test uses one chain, 10 tuning iterations, and 10 posterior draws. The original model files retain their sampling settings.
 
 ## Related publications
 
