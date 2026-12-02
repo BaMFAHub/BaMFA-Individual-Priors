@@ -91,6 +91,6 @@ Yayla, A., Mason, A. R., Wang, J., van Ewijk, S., & Myers, R. J. (2025). Global 
 Developed by Junyang Wang and Zongtai Shen.
 
 - Aluminium: [BaMFA-Aluminium](https://github.com/BaMFAHub/BaMFA-Aluminium) (`6b66432`), based on [BayesianMFAcode](https://github.com/jwang727/BayesianMFAcode/commit/8be84747ed35812d0fe57dffbbdca4447e6e005b).
-- Global wood: [globalwoodcycle](https://github.com/alperenyayla/globalwoodcycle/commit/0d7a31b448e4d1004c6fd304fc78834e0790efd0), adapted for PyMC 5 in the BaMFA user guide. [Published data](https://doi.org/10.5281/zenodo.10828213).
+- Global wood: [globalwoodcycle](https://github.com/alperenyayla/globalwoodcycle), adapted for PyMC 5 in the BaMFA user guide. [Published data](https://doi.org/10.5281/zenodo.10828213).
 
 The original MIT licences are included in the example directories.
